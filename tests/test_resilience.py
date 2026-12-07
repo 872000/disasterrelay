@@ -93,6 +93,21 @@ def test_unknown_source_error_names_valid_nodes(tmp_path):
         assert node in str(exc_info.value)
 
 
+def test_unknown_destination_error_names_valid_nodes(tmp_path):
+    sim = RelaySimulator(build_mesh(), tmp_path / "state")
+    with pytest.raises(KeyError) as exc_info:
+        sim.send(Message(id="x", src="A", dst="ZZZ",
+                         priority=Priority.SOS, body="x"))
+    # a typo'd destination used to be enqueued and held forever: it could
+    # never be delivered, dropped, or rerouted. Fail fast instead, naming
+    # the valid nodes like the unknown-source error does.
+    assert "valid nodes" in str(exc_info.value)
+    assert "ZZZ" in str(exc_info.value)
+    for node in ["A", "B", "C", "D", "E", "F"]:
+        assert node in str(exc_info.value)
+    assert sim.pending_count() == 0  # nothing was enqueued
+
+
 def test_one_hop_per_tick(tmp_path):
     sim = RelaySimulator(build_mesh(), tmp_path / "state")
     send("A", "D", "m1", "INFO", sim)

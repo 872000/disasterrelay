@@ -45,6 +45,9 @@ class RelaySimulator:
         if msg.src not in self.stores:
             raise KeyError(f"unknown source node {msg.src!r}; "
                            f"valid nodes: {', '.join(self.mesh.nodes)}")
+        if msg.dst not in self.stores:
+            raise KeyError(f"unknown destination node {msg.dst!r}; "
+                           f"valid nodes: {', '.join(self.mesh.nodes)}")
         msg.created_tick = self.tick_count
         msg.path = [msg.src]
         msg.plan = self.mesh.shortest_path(msg.src, msg.dst) or []
